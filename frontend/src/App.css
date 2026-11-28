@@ -3508,3 +3508,276 @@ article.active {
     transform: translate(-50%, -50%) scale(1.05);
   }
 }
+
+/* ---------- Jeeva chat (new elements only, existing colour tokens) ---------- */
+.contact-switch {
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+.contact-switch .navbar-link {
+  --fs-8: 14px;
+  white-space: nowrap;
+}
+.contact-chat {
+  margin-bottom: 30px;
+}
+.contact .contact-form[hidden],
+.contact-chat[hidden] {
+  display: none;
+}
+
+.chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: clamp(500px, 65vh, 680px);
+  padding: 15px;
+  border: 1px solid var(--jet);
+  border-radius: 14px;
+  background: var(--eerie-black-2);
+  box-shadow: var(--shadow-2);
+  color: var(--light-gray);
+  font-size: var(--fs-6);
+}
+.chat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chat-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chat-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--jet);
+  border-radius: 14px;
+  color: var(--light-gray);
+  font-size: var(--fs-7);
+  text-align: left;
+}
+.chat-chip:hover,
+.chat-chip.active {
+  border-color: var(--orange-yellow-crayola);
+  color: var(--orange-yellow-crayola);
+}
+
+.chat-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat-msg {
+  max-width: 90%;
+  padding: 8px 12px;
+  border: 1px solid var(--jet);
+  border-radius: 14px;
+}
+.chat-msg p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-msg-user {
+  align-self: flex-end;
+  background: var(--onyx);
+  color: var(--white-2);
+}
+.chat-msg-assistant {
+  align-self: flex-start;
+}
+.chat-author {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--orange-yellow-crayola);
+  font-size: var(--fs-8);
+}
+.chat-note,
+.chat-error {
+  display: block;
+  color: var(--bittersweet-shimmer);
+  font-size: var(--fs-7);
+}
+
+.chat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.chat-box textarea.chat-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  height: 64px;
+  max-height: 140px;
+  margin: 0;
+  padding: 10px 14px;
+  background: transparent;
+}
+.chat-box .chat-send {
+  width: auto;
+  margin: 0;
+}
+.chat-footnote {
+  color: var(--light-gray-70);
+  font-size: var(--fs-8);
+}
+
+/* Floating button that opens the chat on the Contact page: a dark orb with a turning gold rim */
+.chat-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 76px;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--orange-yellow-crayola);
+  box-shadow: 0 10px 28px hsla(0, 0%, 0%, 0.45), 0 0 22px hsla(45, 100%, 72%, 0.22);
+  z-index: 20;
+  transition: transform var(--transition-1), box-shadow var(--transition-1);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.chat-toggle::before,
+.chat-toggle::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.chat-toggle::before {
+  inset: 0;
+  background: conic-gradient(
+    var(--orange-yellow-crayola),
+    hsla(45, 54%, 58%, 0.15) 35%,
+    var(--vegas-gold) 60%,
+    hsla(45, 54%, 58%, 0.15) 80%,
+    var(--orange-yellow-crayola)
+  );
+  animation: chat-rim 6s linear infinite;
+  z-index: -2;
+}
+.chat-toggle::after {
+  inset: 1.5px;
+  background: radial-gradient(circle at 30% 25%, hsl(45, 20%, 24%), var(--smoky-black) 75%);
+  z-index: -1;
+}
+.chat-spark {
+  width: 27px;
+  height: 27px;
+  filter: drop-shadow(0 0 6px hsla(45, 100%, 72%, 0.55));
+  transition: transform var(--transition-2);
+}
+.chat-toggle:hover,
+.chat-toggle:focus-visible,
+.chat-toggle:active {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px hsla(0, 0%, 0%, 0.5), 0 0 32px hsla(45, 100%, 72%, 0.42);
+}
+.chat-toggle:hover .chat-spark,
+.chat-toggle:focus-visible .chat-spark,
+.chat-toggle:active .chat-spark {
+  transform: rotate(14deg) scale(1.1);
+}
+.chat-tooltip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 14px);
+  padding: 9px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--eerie-black-2), var(--eerie-black-2)) padding-box,
+    linear-gradient(120deg, var(--orange-yellow-crayola), hsla(45, 54%, 58%, 0.2) 55%, var(--vegas-gold)) border-box;
+  color: var(--light-gray);
+  font-family: var(--ff-poppins);
+  font-size: var(--fs-6);
+  font-weight: var(--fw-300);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  transform: translate(10px, -50%) scale(0.94);
+  transform-origin: right center;
+  transition: opacity var(--transition-1), transform var(--transition-1);
+  pointer-events: none;
+}
+.chat-tooltip strong {
+  color: var(--orange-yellow-crayola);
+  font-weight: var(--fw-600);
+}
+.chat-toggle:hover .chat-tooltip,
+.chat-toggle:focus-visible .chat-tooltip,
+.chat-toggle:active .chat-tooltip {
+  opacity: 1;
+  transform: translate(0, -50%) scale(1);
+}
+@keyframes chat-rim {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-toggle::before {
+    animation: none;
+  }
+}
+@media (min-width: 1024px) {
+  .chat-toggle {
+    right: 28px;
+    bottom: 28px;
+  }
+}
+
+/* Trial: a gold light that runs round the border of the two outer cards. Delete this block to undo. */
+@property --rim-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+/* :where adds no weight, so the sidebar stays fixed on wide screens. */
+:where(.sidebar, .main-content > section) {
+  position: relative;
+}
+.sidebar::before,
+.main-content > section::before {
+  content: "";
+  position: absolute;
+  inset: 0; /* inside the border: the sidebar clips anything outside it */
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--rim-angle),
+    transparent 0 65%,
+    var(--vegas-gold) 85%,
+    var(--orange-yellow-crayola) 95%,
+    transparent
+  );
+  /* Keeps only the 2px edge of the gradient. */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: rim-run 8s linear infinite;
+}
+@keyframes rim-run {
+  to {
+    --rim-angle: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar::before,
+  .main-content > section::before {
+    animation: none;
+  }
+}

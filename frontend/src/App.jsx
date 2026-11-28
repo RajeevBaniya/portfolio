@@ -1,10 +1,14 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import "./App.css";
 import Aside from "./components/Aside";
+import ChatLauncher from "./components/ChatLauncher";
 import Navbar from "./components/Navbar";
 import CursorSpotlight from "./components/CursorSpotlight";
 
 const App = () => {
+  // The Contact page has the chat built in.
+  const onContact = /^\/contact\/?$/i.test(useLocation().pathname);
+
   return (
     <>
       <CursorSpotlight />
@@ -33,6 +37,7 @@ const App = () => {
           <Outlet />
         </section>
       </div>
+      {!onContact && <ChatLauncher />}
     </>
   );
 };

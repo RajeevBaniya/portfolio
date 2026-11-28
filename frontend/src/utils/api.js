@@ -1,6 +1,15 @@
 const API_URL =
   import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3001' : '');
 
+// Resolves with the response; the caller reads the streamed text.
+export const sendChat = (mode, messages, signal) =>
+  fetch(`${API_URL}/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode, messages }),
+    signal,
+  });
+
 export const sendEmail = async (name, email, message) => {
   try {
     const response = await fetch(`${API_URL}/contact`, {

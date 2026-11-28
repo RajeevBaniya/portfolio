@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { rateLimit } from "express-rate-limit";
 import contactRoutes from "./routes/contact.js";
+import chatRoutes from "./routes/chat.js";
 
 export function createApp() {
   const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "")
@@ -25,14 +26,18 @@ export function createApp() {
   });
   app.use(cors({ origin: allowedOrigins }));
 
-  const limiter = rateLimit({
-    windowMs: 60_000,
-    limit: 10,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: { error: "Too many requests. Please wait a minute and try again." },
-  });
-  app.use("/contact", limiter, express.json({ limit: "16kb" }), contactRoutes);
+  // One limiter per route, so chat traffic cannot lock a visitor out of the contact form.
+  const limiter = () =>
+    rateLimit({
+      windowMs: 60_000,
+      limit: 10,
+      standardHeaders: "draft-8",
+      legacyHeaders: false,
+      message: { error: "Too many requests. Please wait a minute and try again." },
+    });
+  app.use("/contact", limiter(), express.json({ limit: "16kb" }), contactRoutes);
+  // 64kb: up to 8 messages, one of which can be a 6000-character job description.
+  app.use("/chat", limiter(), express.json({ limit: "64kb" }), chatRoutes);
 
   app.use((req, res) => res.status(404).json({ error: "Not found." }));
 

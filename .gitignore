@@ -23,6 +23,7 @@ graphify-out/
 .claude/
 
 # Tests (kept on this PC only)
+tests/
 *.test.js
 
 # AI knowledge base 

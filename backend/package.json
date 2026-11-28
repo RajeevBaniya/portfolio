@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "ingest": "node --env-file-if-exists=.env scripts/ingest.js"
   },
   "engines": {
     "node": "24.x"

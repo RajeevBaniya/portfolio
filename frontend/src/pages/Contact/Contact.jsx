@@ -1,8 +1,19 @@
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { sendEmail } from "../../utils/api";
+import ChatWidget from "../../components/ChatWidget";
 
 const Contact = () => {
+  // The floating button asks for the chat; every other way in shows the form.
+  const askedForChat = useLocation().state?.view === "chat";
+  const [view, setView] = useState(askedForChat ? "chat" : "form");
+  const navigate = useNavigate();
+  // Kept in the history entry, so a refresh shows the same side again.
+  const showView = (key) => {
+    setView(key);
+    navigate(".", { replace: true, state: { view: key } });
+  };
   const [formData, setFormData] = useState({
     fullname: "",
     email: "",
@@ -52,20 +63,29 @@ const Contact = () => {
         <h2 className="h2 article-title">Contact</h2>
       </header>
 
-      <section className="mapbox" data-mapbox>
-        <figure>
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d248849.90089923568!2d77.46612624848429!3d12.953945614209816!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae1670c9b44e6d%3A0xf8dfc3e8517e4fe0!2sBengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1753280232945!5m2!1sen!2sin"
-            width="600"
-            height="450"
-            allowFullScreen=""
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          ></iframe>
-        </figure>
-      </section>
+      <div className="contact-switch">
+        {[
+          ["chat", "✦ Chat with Jeeva"],
+          ["form", "✉ Contact form"],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            className={view === key ? "navbar-link active" : "navbar-link"}
+            aria-pressed={view === key}
+            onClick={() => showView(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <section className="contact-form">
+      {/* Both stay mounted, so switching loses neither a reply nor typed text. */}
+      <div className="contact-chat" hidden={view !== "chat"}>
+        <ChatWidget />
+      </div>
+
+      <section className="contact-form" hidden={view !== "form"}>
         <h3 className="h3 form-title">Contact Form</h3>
 
         <form
@@ -116,6 +136,19 @@ const Contact = () => {
             <span>{isSubmitting ? "Sending..." : "Send Message"}</span>
           </button>
         </form>
+      </section>
+
+      <section className="mapbox" data-mapbox>
+        <figure>
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d248849.90089923568!2d77.46612624848429!3d12.953945614209816!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae1670c9b44e6d%3A0xf8dfc3e8517e4fe0!2sBengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1753280232945!5m2!1sen!2sin"
+            width="600"
+            height="450"
+            allowFullScreen=""
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </figure>
       </section>
     </section>
   );
