@@ -1,6 +1,7 @@
 // Streams a reply from Groq, falling back to Gemini. Both use the OpenAI-style chat/completions API.
 // Every error thrown here has fixed text: fetch errors can contain the API key, and bodies can contain messages.
 const MAX_TOKENS = 500;
+const TEMPERATURE = 0.2; // low, so replies stay close to the facts
 
 const PROVIDERS = [
   {
@@ -9,6 +10,7 @@ const PROVIDERS = [
     keyName: "GROQ_API_KEY",
     body: {
       model: "openai/gpt-oss-120b",
+      temperature: TEMPERATURE,
       max_completion_tokens: MAX_TOKENS,
       reasoning_effort: "low",
       include_reasoning: false,
@@ -18,7 +20,7 @@ const PROVIDERS = [
     name: "gemini",
     url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
     keyName: "GEMINI_API_KEY",
-    body: { model: "gemini-3.5-flash-lite", max_tokens: MAX_TOKENS },
+    body: { model: "gemini-3.5-flash-lite", temperature: TEMPERATURE, max_tokens: MAX_TOKENS },
   },
 ];
 
