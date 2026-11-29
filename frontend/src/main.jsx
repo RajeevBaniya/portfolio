@@ -27,8 +27,12 @@ const router = createBrowserRouter([
         element: <Resume/>
       },
       {
-        path: "/portfolio",
+        path: "/projects",
         element: <Portfolio/>,
+      },
+      {
+        path: "/portfolio",
+        element: <Navigate to="/projects" replace />
       },
       {
         path: "contact",
