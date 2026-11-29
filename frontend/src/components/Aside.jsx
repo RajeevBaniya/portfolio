@@ -62,12 +62,12 @@ const Aside = () => {
 
             <div className="contact-info">
               <p className="contact-title">Phone</p>
-              <a href="tel:+917275966908" className="contact-link">
-                +91 7275966908
+              <a href="tel:+9779819460850" className="contact-link">
+                +977 9819460850
               </a>
 
-              <a href="tel:+9779819460850" className="contact-link contact-link-primary">
-                +977 9819460850
+              <a href="tel:+917275966908" className="contact-link contact-link-primary">
+                +91 7275966908
               </a>
             </div>
           </li>
