@@ -1,7 +1,7 @@
 // Streams a reply from Groq, falling back to Gemini. Both use the OpenAI-style chat/completions API.
 // Every error thrown here has fixed text: fetch errors can contain the API key, and bodies can contain messages.
-const MAX_TOKENS = 500;
-const TEMPERATURE = 0.2; // low, so replies stay close to the facts
+const MAX_TOKENS = 1200; // room for the full introduction; Groq counts its reasoning here too
+const TEMPERATURE = 0; // so visitors who ask the same thing get as close to the same reply as possible
 
 const PROVIDERS = [
   {
