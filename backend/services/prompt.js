@@ -1,7 +1,5 @@
-// Message building. Pure: no network, no environment.
 import { SHARED_RULES, MODE_RULES } from "./instructions.js";
 
-// Breaks any <facts> or <job_description> tag. Replacing (not deleting) "<" means a tag cannot be rebuilt.
 const defuse = (text) => text.replace(/<(?=\s*\/?\s*(?:facts|job_description))/gi, "‹");
 
 export function buildSearchQueries(mode, messages) {
@@ -12,8 +10,6 @@ export function buildSearchQueries(mode, messages) {
     .filter((message) => message.role === "user")
     .slice(-2)
     .map((message) => message.content);
-  // The latest question goes alone, so an earlier topic cannot crowd it out.
-  // With the previous one added, follow-ups like "tell me more" stay on topic.
   return asked.length > 1 ? [asked[1], asked.join("\n")] : asked;
 }
 

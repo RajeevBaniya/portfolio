@@ -3,14 +3,13 @@ import { saveHandoff, findHandoff } from "../models/handoff.js";
 import { sendQuestionAlert } from "../services/email.js";
 import { isHandoffId } from "../middleware/validate.js";
 
-// Only the key's hash is stored, so what is in the database cannot rebuild the emailed link.
 const hashKey = (key) => createHash("sha256").update(key).digest();
 
 export async function createHandoff(req, res) {
   const { name, email, question } = req.body;
   const id = randomUUID();
   const token = randomUUID();
-  const key = randomBytes(32).toString("base64url"); // only ever in the owner's email
+  const key = randomBytes(32).toString("base64url");
   try {
     await saveHandoff(id, { name, email, question, token, keyHash: hashKey(key).toString("hex") });
     await sendQuestionAlert({ id, key, name, email, question });
@@ -21,7 +20,6 @@ export async function createHandoff(req, res) {
   }
 }
 
-// The live chat uses these. A wrong secret gets the same answer as an unknown or expired question.
 export const findForVisitor = async (id, token) => {
   if (!isHandoffId(id)) return null;
   const handoff = await findHandoff(id);

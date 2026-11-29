@@ -1,4 +1,3 @@
-// Uploads backend/content/**/*.md to Pinecone. Run by hand: npm run ingest
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -11,7 +10,6 @@ try {
   const files = readdirSync(contentDir, { recursive: true })
     .filter((file) => file.endsWith(".md"))
     .sort();
-  // Read and split everything first, so a bad file cannot leave the index half empty.
   const records = files.flatMap((file) =>
     chunkMarkdown(readFileSync(join(contentDir, file), "utf8"), file.replaceAll("\\", "/")),
   );

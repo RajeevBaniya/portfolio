@@ -36,7 +36,6 @@ const Resume = () => {
           <TimelineItem
             title="Full Stack Developer"
             company="KRITECH SOLUTIONS"
-            // date=""
           />
         </ol>
         <br />

@@ -18,15 +18,11 @@ async function sendEmail(templateName, templateParams) {
     signal: AbortSignal.timeout(15_000),
   });
 
-  // The reason (e.g. "Gmail_API: Invalid grant") goes to the server log only.
   if (!response.ok) throw new Error(`EmailJS ${response.status}: ${await response.text()}`);
 }
 
 const SITE_URL = "https://baniyarajeev.com.np";
 
-// Uses the contact template. No from_email, so the email's Reply button does not address the visitor.
-// The key follows "#", which browsers never send to a server. The link comes before the visitor's
-// own text, so a link typed there is less easily mistaken for it.
 export const sendQuestionAlert = ({ id, key, name, email, question }) =>
   sendEmail("EMAILJS_TEMPLATE_CONTACT", {
     from_name: name,

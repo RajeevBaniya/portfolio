@@ -46,16 +46,8 @@ const About = () => {
           optimization actively exploring LLMs, AI-powered workflows and
           cloud-native technologies.
         </p>
-        {/* <div class="btn-box">
-          <a href="images/resume.pdf" target="_blank" class="btn d-CV">
-            DOWNLOAD <i class="bx bx-download"></i>
-          </a>
-        </div> */}
       </section>
 
-      {/* <!--
-      - service
-    --> */}
 
       <section className="service">
         <h3 className="h3 service-title">What i do</h3>

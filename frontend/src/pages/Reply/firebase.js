@@ -1,5 +1,3 @@
-// Google sign-in for the reply page only; main.jsx loads that page lazily, so visitors never get Firebase.
-// These values identify the Firebase project and are public by design. The backend decides who gets in.
 import { initializeApp } from "firebase/app";
 import {
   initializeAuth,
@@ -15,10 +13,9 @@ const config = {
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
 };
 
-// null when a value is missing, so the page can say so instead of crashing.
 export const auth = Object.values(config).every(Boolean)
   ? initializeAuth(initializeApp(config), {
-      persistence: browserSessionPersistence, // signed out when the tab closes
+      persistence: browserSessionPersistence,
       popupRedirectResolver: browserPopupRedirectResolver,
     })
   : null;

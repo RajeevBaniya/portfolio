@@ -1,5 +1,3 @@
-// The live chat between a waiting visitor and Rajeev, over WebSocket. While Rajeev is in it, the
-// visitor's chat sends messages here and not to Jeeva.
 import { saveReply } from "../models/handoff.js";
 import { sendReplyEmail } from "../services/email.js";
 import { checkOwner, audit } from "../middleware/owner.js";
@@ -9,8 +7,7 @@ const MAX_TEXT = 2000;
 const MAX_KEPT = 100;
 const PER_MINUTE = 30;
 const REMEMBER_END_MS = 10 * 60_000;
-const GOING_AWAY = 1001; // the browser's code for a closed, refreshed or left page
-// Close codes the pages understand.
+const GOING_AWAY = 1001;
 const BAD_REQUEST = 4000;
 const SIGN_IN_AGAIN = 4001;
 const CANNOT_REPLY = 4003;
@@ -24,24 +21,19 @@ const send = (socket, message) => {
 };
 
 export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 }) {
-  // ponytail: rooms live in memory, so one server only and a restart forgets all but the first
-  // reply. Keep them in Redis if the backend ever runs more than one instance.
   const rooms = new Map();
-  // Ended chats, so a side that was away is told once and a slow join cannot reopen one.
   const ended = new Map();
 
   const openRoom = (id, savedReply) => {
     let room = rooms.get(id);
     if (!room) {
       const messages = savedReply ? [{ from: "owner", text: savedReply }] : [];
-      // present: Rajeev is in. open: a visitor was connected while he was, so it is a chat.
       room = { visitor: null, owner: null, present: false, open: false, grace: {}, messages };
       rooms.set(id, room);
     }
     return room;
   };
 
-  // Both sides always get the whole picture, so a page that reconnects needs nothing else.
   const publish = (room) => {
     const state = {
       type: "state",
@@ -64,19 +56,17 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
 
   const stopGrace = (room, role) => clearTimeout(room.grace[role]);
 
-  // An owner whose reply is still being emailed hears the result before the connection closes.
   const finish = (socket) => {
     if (socket.mail) socket.mail.then(() => socket.close(1000));
     else socket.close(1000);
   };
 
-  // The chat is over for both. `leaver` left on purpose, so does not need telling later.
   const end = (id, room, by, leaver) => {
     const sockets = { visitor: room.visitor, owner: room.owner };
     const record = { by, missed: new Set() };
     for (const [role, socket] of Object.entries(sockets)) {
       stopGrace(room, role);
-      room[role] = null; // detached first, so their close events change nothing
+      room[role] = null;
       if (socket && socket.readyState === socket.OPEN) {
         send(socket, { type: "ended", by });
         finish(socket);
@@ -94,7 +84,6 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
     dropIfEmpty(id, room);
   };
 
-  // A seat is taken: stop its waiting period, and see whether this makes it a chat.
   const sit = (socket, role, id, room, handoff) => {
     room[role]?.close(REPLACED);
     room[role] = socket;
@@ -104,7 +93,6 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
     socket.member = { role, id, room, handoff };
   };
 
-  // True when this join must only be told that the chat ended.
   const toldEnd = (socket, role, id, before) => {
     const record = ended.get(id);
     if (!record || (record === before && !record.missed.has(role))) return false;
@@ -140,7 +128,6 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
     if (socket.readyState !== socket.OPEN || toldEnd(socket, role, id, before)) return;
     const room = openRoom(id, handoff.reply);
     sit(socket, role, id, room, handoff);
-    // The connection lasts no longer than the login; the page reconnects with a fresh one.
     if (login.claims.exp) {
       const left = login.claims.exp * 1000 - Date.now();
       socket.expiry = setTimeout(() => socket.close(SIGN_IN_AGAIN), Math.max(left, 0));
@@ -155,16 +142,13 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
 
   async function ownerMessage(socket, text) {
     const { id, room, handoff } = socket.member;
-    // NX in Redis: only the very first reply wins, and only that one is emailed.
     const saving = saveReply(id, text);
-    // The email is not awaited here: a slow one must not hold up the next message.
     const mailing = saving.then(
       (first) => first && emailReply(socket, id, { ...handoff, reply: text }),
-      () => {}, // a failed save is reported below
+      () => {},
     );
     socket.mail = Promise.all([socket.mail, mailing]);
     const first = await saving;
-    // In an open chat the visitor may be briefly away and still gets the message on return.
     if (!first && !room.visitor && !room.open) {
       return refuse(socket, "The visitor is not here. Your first reply was already saved.");
     }
@@ -186,8 +170,8 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
   async function handle(socket, message) {
     if (!socket.member) return join(socket, message);
     const { role, room } = socket.member;
-    if (room[role] !== socket) return; // replaced by a newer tab, or the chat ended
-    if (message.type === "leave") return leaveNow(socket); // sent while the join was being checked
+    if (room[role] !== socket) return;
+    if (message.type === "leave") return leaveNow(socket);
     const text = typeof message.text === "string" ? message.text.trim() : "";
     if (message.type !== "message" || !text || text.length > MAX_TEXT) {
       return refuse(socket, `Please enter a message (up to ${MAX_TEXT} characters).`);
@@ -197,7 +181,6 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
     add(room, "visitor", text);
   }
 
-  // Leave button, or the page was closed, refreshed or left.
   function leaveNow(socket) {
     const { role, id, room } = socket.member;
     if (room[role] !== socket) return;
@@ -219,8 +202,6 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
     const { role, id, room } = socket.member;
     if (room[role] !== socket) return;
     room[role] = null;
-    // A short drop (phone network, expired login) gets time to come back. A waiting visitor
-    // who is not in a chat yet has nothing to hold on to.
     if (role === "owner" || room.open) {
       room.grace[role] = setTimeout(
         () => (room.open ? end(id, room, role) : ownerGone(id, room)),
@@ -234,9 +215,9 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
   return (socket) => {
     let count = 0;
     let since = Date.now();
-    let queue = Promise.resolve(); // one message at a time, so replies keep their order
+    let queue = Promise.resolve();
     socket.joinTimer = setTimeout(() => !socket.member && socket.close(BAD_REQUEST), joinMs);
-    socket.on("error", () => {}); // e.g. data over the size limit; ws closes the connection
+    socket.on("error", () => {});
     socket.on("close", (code) => closed(socket, code));
     socket.on("message", (data) => {
       if (Date.now() - since > 60_000) [count, since] = [0, Date.now()];
@@ -248,7 +229,6 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
         return socket.close(BAD_REQUEST);
       }
       if (!message || typeof message !== "object") return socket.close(BAD_REQUEST);
-      // Ahead of the queue: a close or a slow save must not make Leave get lost.
       if (socket.member && message.type === "leave") return leaveNow(socket);
       queue = queue
         .then(() => socket.readyState === socket.OPEN && handle(socket, message))

@@ -1,7 +1,5 @@
-// Questions waiting for Rajeev, kept in Upstash Redis through its REST API.
 const KEEP_SECONDS = 3 * 24 * 60 * 60;
 
-// fetch errors can contain the token, so they are replaced with fixed text.
 const requestFailed = () => {
   throw new Error("Redis request failed");
 };
@@ -30,6 +28,5 @@ export const findHandoff = async (id) => {
   return saved && { ...JSON.parse(saved), reply };
 };
 
-// NX: Redis writes only if no reply exists, so of two first replies at once just one wins.
 export const saveReply = async (id, reply) =>
   (await redis("SET", `handoff:${id}:reply`, reply, "EX", KEEP_SECONDS, "NX")) === "OK";

@@ -5,8 +5,6 @@ const fits = (value, max) => value.length > 0 && value.length <= max;
 
 const HISTORY_MAX = { user: 500, assistant: 800 };
 
-// Only the last 8 messages count. The latest one is rejected when too long; older ones are clipped,
-// because a long reply or an earlier job description must not break the conversation.
 export function validateChat(req, res, next) {
   const mode = req.body?.mode;
   if (mode !== "chat" && mode !== "jd") {
@@ -41,10 +39,8 @@ export function validateChat(req, res, next) {
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-// The id becomes part of a database key, so only the shape we create is let through.
 export const isHandoffId = (id) => typeof id === "string" && UUID_PATTERN.test(id);
 
-// The same name, email and text rules as the contact form, with the text called "question".
 export function validateHandoff(req, res, next) {
   req.body = { ...req.body, message: req.body?.question };
   validateContact(req, res, () => {

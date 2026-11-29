@@ -1,6 +1,5 @@
 import RajeevName from "./RajeevName";
 
-// What happened to a question sent to Rajeev: waiting, answered here, chatted, or coming by email.
 const HandoffStatus = ({ handoff }) => {
   if (handoff.reply) {
     return (

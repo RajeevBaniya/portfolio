@@ -56,7 +56,6 @@ const Aside = () => {
 
           <li className="contact-item">
             <div className="icon-box">
-              {/*               <FaWhatsapp /> */}
               <FaPhoneAlt />
             </div>
 

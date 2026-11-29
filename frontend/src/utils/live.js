@@ -1,15 +1,10 @@
-// The live chat's connection and the reply page's rules.
-// No browser or Vite globals are needed to load it, so `node --test` can run it.
 const FIRST_DELAY_MS = 3_000;
 const MAX_DELAY_MS = 30_000;
-const LEAVE_WAIT_MS = 30_000; // longer than the server can take to email a reply
+const LEAVE_WAIT_MS = 30_000;
 const OPEN = 1;
 
 export const liveUrl = (apiUrl) => `${apiUrl.replace(/\/+$/, "").replace(/^http/, "ws")}/live`;
 
-// One chat connection that reconnects by itself.
-// join: returns (or resolves with) who is joining, asked again for every connection.
-// onClose(code, joinError): return true to reconnect. code is "join" when join() failed.
 export function openLive({
   url,
   join,
@@ -25,7 +20,6 @@ export function openLive({
   let timer;
   let delay = FIRST_DELAY_MS;
 
-  // Back on the tab: no need to sit out the delay.
   const wake = () => {
     if (page.visibilityState === "visible" && !socket) connect();
   };
@@ -38,7 +32,6 @@ export function openLive({
   const connect = () => {
     clearTimeout(timer);
     const current = new WebSocketImpl(url);
-    // Nothing is heard from a connection that was replaced or given up.
     const stale = () => done || current !== socket;
     let joinError;
     socket = current;
@@ -57,9 +50,7 @@ export function openLive({
     current.onmessage = ({ data }) => {
       if (current !== socket) return;
       const message = JSON.parse(data);
-      // After Leave, only the result of a reply email still matters.
       if (done && !(leaving && message.type === "emailed")) return;
-      // Only a state proves the join worked, so only then does the delay start over.
       if (message.type === "state") delay = FIRST_DELAY_MS;
       onMessage(message);
     };
@@ -90,7 +81,6 @@ export function openLive({
       stop();
       socket?.close();
     },
-    // The server closes after "leave"; closing right behind it is only the fallback.
     leave() {
       if (done) return;
       const current = socket;
@@ -112,7 +102,6 @@ const OWNER_STOPS = {
   4029: "Too many messages. Wait a minute, then reload the page.",
 };
 
-// What the reply page does when its connection closes. `fresh` asks for a renewed login token.
 export const ownerClosed = (code, { triedFresh, error } = {}) => {
   if (code === 4001) return triedFresh ? { problem: SIGN_IN } : { retry: true, fresh: true };
   if (code === "join") {
@@ -121,7 +110,6 @@ export const ownerClosed = (code, { triedFresh, error } = {}) => {
   return OWNER_STOPS[code] ? { problem: OWNER_STOPS[code] } : { retry: true };
 };
 
-// by: who ended it ("visitor" or "owner" from the server, "left" for this page's Leave button).
 export const ownerEndText = (by, messages) => {
   const text =
     (by === "visitor" && "The visitor has left. The chat has ended.") ||
@@ -140,10 +128,8 @@ export const emailText = (ok, email) =>
 export const countSent = (messages, from, text) =>
   messages.filter((message) => message.from === from && message.text === text).length;
 
-const KEPT = 100; // the server keeps only this many messages
+const KEPT = 100;
 
-// Typed text is cleared only when the server's messages show it. Normally that is one more
-// copy; in a full list an equal old copy may drop out, so the last message is checked too.
 export const showsSent = (before, now, from, text) => {
   if (countSent(now, from, text) > countSent(before, from, text)) return true;
   const last = now.at(-1);

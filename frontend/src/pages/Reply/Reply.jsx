@@ -7,12 +7,12 @@ import { liveUrl, openLive, ownerClosed, ownerEndText, emailText } from "../../u
 import LivePanel from "../../components/LivePanel";
 
 const START = {
-  details: null, // name, email and question
+  details: null,
   messages: [],
   visitor: false,
   connected: false,
   error: "",
-  problem: "", // why the page stopped connecting
+  problem: "",
   endedBy: "",
   emailed: null,
 };
@@ -25,30 +25,25 @@ const statusText = ({ connected, visitor, messages }) => {
     : "The visitor is not here. You can send one reply; it will be emailed to them.";
 };
 
-// The link in Rajeev's alert email opens this page. The part after "#" is that question's key.
-// It shows only the chat with the person who asked, never Jeeva's.
 const Reply = () => {
   const { id } = useParams();
   const key = useLocation().hash.slice(1);
-  const [user, setUser] = useState(undefined); // undefined: Firebase is still checking
+  const [user, setUser] = useState(undefined);
   const [room, setRoom] = useState(START);
   const [signInError, setSignInError] = useState("");
   const socketRef = useRef(null);
 
   useEffect(() => (auth ? onAuthStateChanged(auth, setUser) : undefined), []);
 
-  // Opening another link, signing out or leaving this page leaves the chat.
   useEffect(() => {
     setRoom(START);
     if (!user) return undefined;
     let alive = true;
-    // A connection being left can still report; it must not write into the next question.
     const patch = (change) => alive && setRoom((current) => ({ ...current, ...change }));
     let triedFresh = false;
     let wantFresh = false;
     const socket = openLive({
       url: liveUrl(API_URL),
-      // A new token for every connection; Firebase renews it when it runs out.
       join: async () => {
         const idToken = await user.getIdToken(wantFresh);
         wantFresh = false;
@@ -66,7 +61,7 @@ const Reply = () => {
         } else if (message.type === "error") {
           patch({ error: message.error });
         } else if (message.type === "ended") {
-          socket.leave(); // the server closes, after any email result
+          socket.leave();
           patch({ endedBy: message.by, connected: false });
         }
       },
@@ -89,7 +84,6 @@ const Reply = () => {
     try {
       await signInWithGoogle();
     } catch (error) {
-      // The code says what to fix, e.g. auth/popup-blocked or auth/unauthorized-domain.
       setSignInError(`Couldn't sign in (${error.code ?? "unknown error"}). Try again.`);
     }
   };

@@ -19,7 +19,6 @@ const Portfolio = () => {
         <h2 className="h2 article-title">Projects</h2>
       </header>
 
-      {/* Portfolio items */}
       <section className="projects">
         <ul className="project-list">
           {projects.map((project) => (

@@ -22,7 +22,6 @@ import HandoffCard from "./HandoffCard";
 import HandoffStatus from "./HandoffStatus";
 
 const STORAGE_KEY = "jeeva-chat";
-// Long enough for a sleeping free server to wake up.
 const TIMEOUT_MS = 90_000;
 const NO_LIVE_CHAT = { messages: [], connected: false, error: "" };
 const MODES = {
@@ -37,7 +36,6 @@ const loadMessages = () => {
   }
 };
 
-// The chat on the Contact page: Jeeva, swapped for the live chat while Rajeev is in it.
 const ChatWidget = () => {
   const [mode, setMode] = useState("chat");
   const [messages, setMessages] = useState(loadMessages);
@@ -51,7 +49,7 @@ const ChatWidget = () => {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
     } catch {
-      // Storage blocked: the chat still works, it just isn't kept after a refresh.
+      return;
     }
   }, [messages]);
 
@@ -61,7 +59,6 @@ const ChatWidget = () => {
 
   useEffect(() => () => requestRef.current?.abort(), []);
 
-  // Messages with Rajeev are kept apart: they never join Jeeva's list or reach Jeeva.
   const [chat, setChat] = useState(NO_LIVE_CHAT);
   const waiting = messages.findLast(isWaiting)?.handoff;
   const waitingId = waiting?.id;
@@ -72,8 +69,6 @@ const ChatWidget = () => {
   const liveRef = useRef(false);
   liveRef.current = live;
 
-  // Leaving the Contact page ends a live chat. This effect must stay above the connection's,
-  // so on the way out it can still send "leave" before the connection is closed.
   useEffect(
     () => () => {
       if (liveRef.current) socketRef.current?.leave();
@@ -83,7 +78,6 @@ const ChatWidget = () => {
 
   const changeHandoff = (id, step) => setMessages((list) => updateHandoff(list, id, step));
 
-  // Connected while a question waits, to learn that Rajeev joined or replied.
   useEffect(() => {
     if (!waitingId) return undefined;
     const change = (step) => setMessages((list) => updateHandoff(list, waitingId, step));
@@ -102,7 +96,7 @@ const ChatWidget = () => {
       },
       onClose: (code) => {
         setChat((current) => ({ ...current, connected: false }));
-        const final = code === 4004 || code === 4009; // expired, or open in another tab
+        const final = code === 4004 || code === 4009;
         if (final) change(stopListening);
         return !final;
       },
@@ -139,7 +133,6 @@ const ChatWidget = () => {
     if (!content || content.length > MODES[sendMode].max || busy) return;
 
     const history = [...messages, { role: "user", content }];
-    // Earlier messages come from the latest state: a reply from Rajeev can land meanwhile.
     const showReply = (reply, status) =>
       setMessages((list) => [
         ...list.slice(0, messages.length),
@@ -166,13 +159,11 @@ const ChatWidget = () => {
       });
       if (!reply) throw new Error("empty reply");
       showReply(reply, "done");
-      // Job match is a single question; follow-ups go to normal chat.
       setMode("chat");
     } catch {
       if (reply) {
         showReply(reply, "interrupted");
       } else {
-        // Nothing arrived: put the question back so it can be sent again.
         setMessages((list) => list.slice(0, messages.length));
         setDraft(content);
         setError(errorText(status));
@@ -189,7 +180,6 @@ const ChatWidget = () => {
   };
 
   const onKeyDown = (event) => {
-    // Enter sends a question; a job description needs its line breaks.
     if (mode !== "chat" || event.key !== "Enter" || event.shiftKey) return;
     if (event.nativeEvent.isComposing) return;
     event.preventDefault();
@@ -237,7 +227,6 @@ const ChatWidget = () => {
             {message.handoff && <HandoffStatus handoff={message.handoff} />}
           </Fragment>
         ))}
-        {/* Only under the latest reply, so old offers don't pile up. */}
         {messages.length > 1 && needsHandoff(messages.at(-1)) && !messages.at(-1).handoff && (
           <HandoffCard
             key={messages.length}
@@ -301,7 +290,6 @@ const ChatWidget = () => {
           onLeave={leaveLive}
         />
       )}
-      {/* Hidden, not removed: Jeeva's messages, typed text and a reply still arriving stay. */}
       <div hidden={live}>{jeeva}</div>
     </>
   );

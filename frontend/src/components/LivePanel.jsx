@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { showsSent } from "../utils/live";
 
-// The person-to-person chat, used by the visitor and by the reply page.
-// `me` is "visitor" or "owner". `closed` keeps the messages and removes the input.
 const LivePanel = ({
   title,
   me,
@@ -18,7 +16,7 @@ const LivePanel = ({
   onLeave,
 }) => {
   const [draft, setDraft] = useState("");
-  const [pending, setPending] = useState(null); // sent, not yet shown by the server
+  const [pending, setPending] = useState(null);
   const logRef = useRef(null);
   const text = draft.trim();
   const blocked = !connected || !text || Boolean(pending?.busy);
@@ -27,14 +25,12 @@ const LivePanel = ({
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [messages, status, error]);
 
-  // The text stays in the box until the server shows it, so nothing typed is lost.
   useEffect(() => {
     if (!pending || !showsSent(pending.before, messages, me, pending.text)) return;
     setDraft((current) => (current.trim() === pending.text ? "" : current));
     setPending(null);
   }, [messages, me, pending]);
 
-  // After a refusal or a drop, sending is allowed again.
   useEffect(() => {
     if (error || !connected) setPending((current) => current && { ...current, busy: false });
   }, [error, connected]);

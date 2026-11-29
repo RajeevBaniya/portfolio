@@ -1,7 +1,6 @@
 export const API_URL =
   import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3001' : '');
 
-// Resolves with the response; the caller reads the streamed text.
 export const sendChat = (mode, messages, signal) =>
   fetch(`${API_URL}/chat`, {
     method: 'POST',
@@ -10,13 +9,11 @@ export const sendChat = (mode, messages, signal) =>
     signal,
   });
 
-// Never rejects: a network failure comes back as { ok: false }.
 export const createHandoff = async (name, email, question) => {
   try {
     const response = await fetch(`${API_URL}/handoff`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      // 2000 is the server's limit; a pasted job description can be longer.
       body: JSON.stringify({ name, email, question: question.slice(0, 2000).toWellFormed() }),
       signal: AbortSignal.timeout(90_000),
     });
@@ -33,7 +30,6 @@ export const sendEmail = async (name, email, message) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, message }),
-      // Long enough for a sleeping free server to wake up.
       signal: AbortSignal.timeout(90_000),
     });
     const data = await response.json().catch(() => ({}));

@@ -5,11 +5,9 @@ import { sendEmail } from "../../utils/api";
 import ChatWidget from "../../components/ChatWidget";
 
 const Contact = () => {
-  // The floating button asks for the chat; every other way in shows the form.
   const askedForChat = useLocation().state?.view === "chat";
   const [view, setView] = useState(askedForChat ? "chat" : "form");
   const navigate = useNavigate();
-  // Kept in the history entry, so a refresh shows the same side again.
   const showView = (key) => {
     setView(key);
     navigate(".", { replace: true, state: { view: key } });
@@ -40,7 +38,6 @@ const Contact = () => {
           text: "Message sent successfully!",
           icon: "success",
         });
-        // Clear form
         setFormData({ fullname: "", email: "", message: "" });
       } else {
         throw new Error(result.error || "Failed to send message");
@@ -80,7 +77,6 @@ const Contact = () => {
         ))}
       </div>
 
-      {/* Both stay mounted, so switching loses neither a reply nor typed text. */}
       <div className="contact-chat" hidden={view !== "chat"}>
         <ChatWidget />
       </div>

@@ -1,7 +1,5 @@
-// Streams a reply from Groq, falling back to Gemini. Both use the OpenAI-style chat/completions API.
-// Every error thrown here has fixed text: fetch errors can contain the API key, and bodies can contain messages.
-const MAX_TOKENS = 1200; // room for the full introduction; Groq counts its reasoning here too
-const TEMPERATURE = 0; // so visitors who ask the same thing get as close to the same reply as possible
+const MAX_TOKENS = 1200;
+const TEMPERATURE = 0;
 
 const PROVIDERS = [
   {
@@ -33,7 +31,7 @@ function parseChunk(data) {
   }
   if (chunk?.error || chunk?.x_groq?.error) throw new Error("stream error");
   const choice = chunk?.choices?.[0];
-  const content = choice?.delta?.content; // never delta.reasoning
+  const content = choice?.delta?.content;
   return { content: typeof content === "string" ? content : "", finish: choice?.finish_reason };
 }
 
@@ -50,7 +48,6 @@ export async function* readSseText(body, name = "llm") {
       buffer += done ? `${decoder.decode()}\n` : decoder.decode(part.value, { stream: true });
       const lines = buffer.split("\n");
       buffer = lines.pop();
-      // ponytail: one JSON object per data line (both providers do this); multi-line SSE data is not joined.
       for (const line of lines) {
         if (!line.startsWith("data:")) continue;
         const data = line.slice(5).trim();
@@ -69,7 +66,6 @@ export async function* readSseText(body, name = "llm") {
   }
 }
 
-// One provider call. It fails after idleMs without new text, or totalMs overall.
 async function* attempt(provider, messages, { signal, idleMs, totalMs }) {
   const key = process.env[provider.keyName];
   if (!key) throw new Error(`Missing environment variable: ${provider.keyName}`);
@@ -123,7 +119,7 @@ export async function* streamReply(messages, { signal, idleMs = 10_000, totalMs 
     } catch (error) {
       if (signal?.aborted) throw error;
       console.error(error.message);
-      if (sent) throw error; // never splice two answers together
+      if (sent) throw error;
     }
   }
   throw new Error("All LLM providers failed");

@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { createHandoff } from "../utils/api";
 
-// How long the chat keeps looking for Rajeev's reply.
 const WAIT_MS = 10 * 60_000;
 
-// Offered under a reply Jeeva could not answer. Nothing is sent until the visitor presses Send.
 const HandoffCard = ({ question, onSent }) => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");

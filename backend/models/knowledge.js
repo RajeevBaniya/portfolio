@@ -1,9 +1,7 @@
-// Pinecone index with integrated embedding: we send text, Pinecone creates the vectors.
 const API_VERSION = "2026-07";
 const NAMESPACE = "portfolio";
-const BATCH_SIZE = 96; // Pinecone's limit for one text upsert
+const BATCH_SIZE = 96;
 
-// fetch errors can contain the API key, so they are replaced with fixed text.
 const requestFailed = () => {
   throw new Error("Pinecone request failed");
 };
@@ -32,7 +30,6 @@ async function pinecone(action, body, { allow = [], signal } = {}) {
   return response;
 }
 
-// 404 means the namespace does not exist yet (first run).
 export async function clearKnowledge() {
   await pinecone("delete", { delete_all: true }, { allow: [404] });
 }
@@ -54,7 +51,6 @@ export async function searchKnowledge(text, topK = 5, signal) {
   return matches.map(({ _id, _score, ...fields }) => ({ id: _id, score: _score, ...fields }));
 }
 
-// The first search leads. The others can only add up to `extra` sections it did not find.
 export async function searchAll(queries, topK, signal, extra = 3) {
   const [lead, ...others] = await Promise.all(queries.map((query) => searchKnowledge(query, topK, signal)));
   const found = new Set(lead.map((match) => match.id));

@@ -1,4 +1,3 @@
-// One "##" section = one record. Only chunk_text is embedded, so it starts with the heading.
 export function chunkMarkdown(markdown, source) {
   const [before, ...sections] = markdown
     .replace(/^﻿/, "")
