@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   FaGithub,
   FaLinkedinIn,
@@ -7,9 +8,10 @@ import { FaXTwitter } from "react-icons/fa6";
 import { GiClawSlashes, GiMailbox } from "react-icons/gi";
 
 const Aside = () => {
+  const [contactsShown, setContactsShown] = useState(false);
   const handleSidebarClick = () => {
     const sidebar = document.querySelector(".sidebar");
-    sidebar.classList.toggle("active");
+    setContactsShown(sidebar.classList.toggle("active"));
   };
   return (
     <aside className="sidebar">
@@ -28,6 +30,8 @@ const Aside = () => {
         <button
           className="info_more-btn data-sidebar-btn "
           onClick={handleSidebarClick}
+          aria-label="Show Contacts"
+          aria-expanded={contactsShown}
         >
           <span>Show Contacts</span>
 
@@ -75,7 +79,7 @@ const Aside = () => {
         <div className="separator"></div>
         <ul className="social-list">
           <li className="social-item">
-            <a href="https://x.com/rajeev_rjb" className="social-link">
+            <a href="https://x.com/rajeev_rjb" className="social-link" aria-label="X">
               <ion-icon name="logo-twitter">
                 <FaXTwitter />
               </ion-icon>
@@ -86,6 +90,7 @@ const Aside = () => {
             <a
               href="https://www.linkedin.com/in/rajeev-baniya-9298b82ba/"
               className="social-link"
+              aria-label="LinkedIn"
             >
               <ion-icon name="logo-linkedin">
                 <FaLinkedinIn />
@@ -93,7 +98,7 @@ const Aside = () => {
             </a>
           </li>
           <li className="social-item">
-            <a href="https://github.com/RajeevBaniya" className="social-link">
+            <a href="https://github.com/RajeevBaniya" className="social-link" aria-label="GitHub">
               <ion-icon name="logo-github">
                 <FaGithub />
               </ion-icon>

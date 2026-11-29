@@ -80,7 +80,10 @@ export const restoreMessages = (saved) => {
   if (!Array.isArray(list)) return [];
   return list
     .filter(
-      (m) => (m?.role === "user" || m?.role === "assistant") && typeof m.content === "string" && m.content,
+      (m) =>
+        (m?.role === "user" || m?.role === "assistant") &&
+        typeof m.content === "string" &&
+        (m.content || m.status === "pending" || m.status === "interrupted"),
     )
     .map((m) => (m.status === "pending" ? { ...m, status: "interrupted" } : m))
     .map((m) => (m.handoff?.live ? { ...m, handoff: leaveChat(m.handoff) } : m));

@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import "./App.css";
 import Aside from "./components/Aside";
 import ChatLauncher from "./components/ChatLauncher";
@@ -10,6 +10,7 @@ const App = () => {
 
   return (
     <>
+      <ScrollRestoration />
       <CursorSpotlight />
       <div className="bg-grain"></div>
       <div className="bg-vignette"></div>

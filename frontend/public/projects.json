@@ -7,7 +7,7 @@
       "Built live transcription with automatic failover",
       "Added meeting summaries and searchable discussions"
     ],
-    "image": "images/Meetnote.png",
+    "image": "/images/Meetnote.png",
     "url": "https://github.com/RajeevBaniya/MeetNote"
   },
   {
@@ -18,7 +18,7 @@
       "Built document Q&A with source-backed answers",
       "Secured document access for each organization"
     ],
-    "image": "images/recallstack.png",
+    "image": "/images/recallstack.png",
     "url": "https://github.com/RajeevBaniya/agent"
   },
   {
@@ -29,42 +29,42 @@
       "Built a drag-and-drop feed for news, music, movies and social posts",
       "Added search across all content and favorites for later"
     ],
-    "image": "images/personalfeed.png",
+    "image": "/images/personalfeed.png",
     "url": "https://personalfeed.vercel.app/"
   },
   {
     "id": 9,
     "title": "Person-PPE-Detection-System",
     "category": "Python, YOLOv8, PyTorch, OpenCV, NumPy",
-    "image": "images/ppedetection.jpg",
+    "image": "/images/ppedetection.jpg",
     "url": "https://github.com/RajeevBaniya/Person-PPE-Detection-System"
   },
   {
     "id": 12,
     "title": "MediConnect – Multi-Tenant Hospital Management Platform",
     "category": "Go, PostgreSQL, React, TypeScript, Vite, Tailwind CSS, Firebase, WebSockets, Groq & Gemini",
-    "image": "images/mediconnect.png",
+    "image": "/images/mediconnect.png",
     "url": "https://github.com/RajeevBaniya/Hops"
   },
   {
     "id": 6,
     "title": "Travel Planner",
     "category": "React.js, Tailwind CSS, Firebase, Shadcn UI & Gemini AI API.",
-    "image": "images/travelplanner.png",
+    "image": "/images/travelplanner.png",
     "url": "https://github.com/RajeevBaniya/TravelPlanner"
   },
   {
     "id": 2,
     "title": "Hotel Booking System",
     "category": "MERN Stack, Stripe, Cloudinary",
-    "image": "images/hotelbooking.png",
+    "image": "/images/hotelbooking.png",
     "url": "https://bookotel.vercel.app/"
   },
   {
     "id": 5,
     "title": "Finance Tracker",
     "category": "Next.js, React.js, Tailwind CSS, shadcn/ui, Recharts, Node.js, Express.js, MongoDB, Clerk",
-    "image": "images/financetracker.png",
+    "image": "/images/financetracker.png",
     "url": "https://fintrack-apps.vercel.app/"
   }
 ]

@@ -28,5 +28,12 @@ export const findHandoff = async (id) => {
   return saved && { ...JSON.parse(saved), reply };
 };
 
-export const saveReply = async (id, reply) =>
-  (await redis("SET", `handoff:${id}:reply`, reply, "EX", KEEP_SECONDS, "NX")) === "OK";
+export const saveReply = async (id, reply) => {
+  const key = `handoff:${id}:reply`;
+  try {
+    return (await redis("SET", key, reply, "EX", KEEP_SECONDS, "NX")) === "OK";
+  } catch (error) {
+    if ((await redis("GET", key)) === reply) return true;
+    throw error;
+  }
+};

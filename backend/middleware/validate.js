@@ -55,10 +55,10 @@ export function validateContact(req, res, next) {
   const email = clean(req.body?.email);
   const message = clean(req.body?.message);
 
-  if (!fits(name, 100) || /[\r\n]/.test(name)) {
+  if (!fits(name, 100) || /\p{Cc}/u.test(name)) {
     return res.status(400).json({ error: "Please enter your name (up to 100 characters)." });
   }
-  if (!fits(email, 254) || !EMAIL_PATTERN.test(email)) {
+  if (!fits(email, 254) || !EMAIL_PATTERN.test(email) || /\p{Cc}/u.test(email)) {
     return res.status(400).json({ error: "Please enter a valid email address." });
   }
   if (!fits(message, 2000)) {

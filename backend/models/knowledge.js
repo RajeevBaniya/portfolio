@@ -52,7 +52,12 @@ export async function searchKnowledge(text, topK = 5, signal) {
 }
 
 export async function searchAll(queries, topK, signal, extra = 3) {
-  const [lead, ...others] = await Promise.all(queries.map((query) => searchKnowledge(query, topK, signal)));
+  const [lead, ...others] = await Promise.all(
+    queries.map((query, index) => {
+      const search = searchKnowledge(query, topK, signal);
+      return index === 0 ? search : search.catch(() => []);
+    }),
+  );
   const found = new Set(lead.map((match) => match.id));
   return [...lead, ...others.flat().filter((match) => !found.has(match.id)).slice(0, extra)];
 }

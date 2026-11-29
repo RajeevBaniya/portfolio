@@ -35,7 +35,11 @@ export const sendEmail = async (name, email, message) => {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok || !data.ok) {
-      return { success: false, error: data.error || `Request failed (${response.status})` };
+      return {
+        success: false,
+        error: data.error || `Request failed (${response.status})`,
+        invalid: response.status === 400,
+      };
     }
     return { success: true };
   } catch (error) {

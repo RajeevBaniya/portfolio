@@ -1,4 +1,5 @@
 import { WebSocketServer } from "ws";
+import { ipKeyGenerator } from "express-rate-limit";
 
 const PATH = "/live";
 const MAX_BYTES = 16 * 1024;
@@ -15,7 +16,7 @@ export function attachWebSocket(server, { allowedOrigins, onConnection }) {
 
   server.on("upgrade", (req, socket, head) => {
     socket.on("error", () => {});
-    const ip = req.headers["x-forwarded-for"]?.split(",").at(-1).trim() || req.socket.remoteAddress;
+    const ip = ipKeyGenerator(req.headers["x-forwarded-for"]?.split(",").at(-1).trim() || req.socket.remoteAddress || "");
     attempts.set(ip, (attempts.get(ip) ?? 0) + 1);
     const status =
       (req.url !== PATH && "404 Not Found") ||

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import { FaPaperPlane } from "react-icons/fa";
 import { sendEmail } from "../../utils/api";
 import ChatWidget from "../../components/ChatWidget";
 
@@ -10,7 +11,7 @@ const Contact = () => {
   const navigate = useNavigate();
   const showView = (key) => {
     setView(key);
-    navigate(".", { replace: true, state: { view: key } });
+    navigate(".", { replace: true, preventScrollReset: true, state: { view: key } });
   };
   const [formData, setFormData] = useState({
     fullname: "",
@@ -40,13 +41,13 @@ const Contact = () => {
         });
         setFormData({ fullname: "", email: "", message: "" });
       } else {
-        throw new Error(result.error || "Failed to send message");
+        throw Object.assign(new Error(result.error), { invalid: result.invalid });
       }
     } catch (error) {
       console.error("Error sending email:", error);
       Swal.fire({
         title: "Error!",
-        text: "Failed to send message. Please try again later.",
+        text: error.invalid ? error.message : "Failed to send message. Please try again later.",
         icon: "error",
       });
     } finally {
@@ -94,6 +95,7 @@ const Contact = () => {
               name="fullname"
               className="form-input"
               placeholder="Full name"
+              aria-label="Full name"
               maxLength={100}
               value={formData.fullname}
               onChange={handleChange}
@@ -105,6 +107,7 @@ const Contact = () => {
               name="email"
               className="form-input"
               placeholder="Email address"
+              aria-label="Email address"
               maxLength={254}
               value={formData.email}
               onChange={handleChange}
@@ -116,6 +119,7 @@ const Contact = () => {
             name="message"
             className="form-input"
             placeholder="Your Message"
+            aria-label="Your message"
             maxLength={2000}
             value={formData.message}
             onChange={handleChange}
@@ -128,7 +132,7 @@ const Contact = () => {
             data-form-btn
             disabled={isSubmitting}
           >
-            <ion-icon name="paper-plane"></ion-icon>
+            <FaPaperPlane aria-hidden="true" />
             <span>{isSubmitting ? "Sending..." : "Send Message"}</span>
           </button>
         </form>
@@ -137,6 +141,7 @@ const Contact = () => {
       <section className="mapbox" data-mapbox>
         <figure>
           <iframe
+            title="Map of Bengaluru"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d248849.90089923568!2d77.46612624848429!3d12.953945614209816!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae1670c9b44e6d%3A0xf8dfc3e8517e4fe0!2sBengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1753280232945!5m2!1sen!2sin"
             width="600"
             height="450"

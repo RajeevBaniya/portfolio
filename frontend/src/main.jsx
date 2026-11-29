@@ -5,6 +5,7 @@ import './index.css'
 
 import {
   createBrowserRouter,
+  Navigate,
   RouterProvider,
 } from "react-router-dom";
 import About from './pages/About/About.jsx';
@@ -36,6 +37,10 @@ const router = createBrowserRouter([
       {
         path: "reply/:id",
         lazy: async () => ({ Component: (await import('./pages/Reply/Reply.jsx')).default })
+      },
+      {
+        path: "*",
+        element: <Navigate to="/" replace />
       }
     ]
   },

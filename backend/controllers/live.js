@@ -229,6 +229,7 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
         return socket.close(BAD_REQUEST);
       }
       if (!message || typeof message !== "object") return socket.close(BAD_REQUEST);
+      clearTimeout(socket.joinTimer);
       if (socket.member && message.type === "leave") return leaveNow(socket);
       queue = queue
         .then(() => socket.readyState === socket.OPEN && handle(socket, message))

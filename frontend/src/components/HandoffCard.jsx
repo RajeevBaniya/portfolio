@@ -33,6 +33,7 @@ const HandoffCard = ({ question, onSent }) => {
           className="form-input chat-field"
           aria-label="Your name"
           placeholder="Your name"
+          pattern=".*\S.*"
           maxLength={100}
           value={name}
           onChange={(event) => setName(event.target.value)}

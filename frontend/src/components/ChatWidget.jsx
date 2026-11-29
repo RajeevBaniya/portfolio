@@ -218,9 +218,11 @@ const ChatWidget = () => {
                   : visibleText(message.content) ||
                     (message.status === "pending"
                       ? "Thinking..."
-                      : "I don't have that information. You can ask Rajeev through the contact form.")}
+                      : message.status === "interrupted"
+                        ? "The reply was interrupted. Please ask again."
+                        : "I don't have that information. You can ask Rajeev through the contact form.")}
               </p>
-              {message.status === "interrupted" && (
+              {message.status === "interrupted" && message.content && (
                 <span className="chat-note">The reply was interrupted and is incomplete.</span>
               )}
             </div>

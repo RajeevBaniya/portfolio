@@ -18,7 +18,7 @@ async function sendEmail(templateName, templateParams) {
     signal: AbortSignal.timeout(15_000),
   });
 
-  if (!response.ok) throw new Error(`EmailJS ${response.status}: ${await response.text()}`);
+  if (!response.ok) throw new Error(`EmailJS ${response.status}`);
 }
 
 const SITE_URL = "https://baniyarajeev.com.np";
