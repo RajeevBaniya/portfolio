@@ -39,6 +39,21 @@ export function validateChat(req, res, next) {
   next();
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+// The id becomes part of a database key, so only the shape we create is let through.
+export const isHandoffId = (id) => typeof id === "string" && UUID_PATTERN.test(id);
+
+// The same name, email and text rules as the contact form, with the text called "question".
+export function validateHandoff(req, res, next) {
+  req.body = { ...req.body, message: req.body?.question };
+  validateContact(req, res, () => {
+    const { name, email, message } = req.body;
+    req.body = { name, email, question: message };
+    next();
+  });
+}
+
 export function validateContact(req, res, next) {
   const name = clean(req.body?.name);
   const email = clean(req.body?.email);
