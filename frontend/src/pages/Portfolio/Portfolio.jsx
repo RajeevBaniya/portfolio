@@ -33,6 +33,13 @@ const Portfolio = () => {
                 </figure>
                 <h3 className="project-title">{project.title}</h3>
                 <p className="project-category">{project.category}</p>
+                {project.points && (
+                  <ul className="project-category project-points">
+                    {project.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
               </a>
             </li>
           ))}

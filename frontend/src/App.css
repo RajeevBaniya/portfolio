@@ -1485,7 +1485,10 @@ main {
   border-radius: 16px;
   overflow: hidden;
   background: var(--eerie-black-1);
-  box-shadow: var(--shadow-2);
+  /* The same white edge as the section around the cards. */
+  border: 1px solid var(--jet);
+  box-shadow: rgba(242, 243, 244, 0.627) 0px 1px 2px 0,
+    rgba(86, 84, 84, 0.39) 0px 2px 6px 2px;
   transition: 0.25s ease;
   display: flex;
   flex-direction: column;
@@ -1557,6 +1560,18 @@ main {
   line-height: 1.4;
   padding: 0 15px;
   margin-bottom: 5px;
+}
+
+.project-category.project-points {
+  margin-top: 8px;
+  padding: 0 12px 12px 28px;
+  font-size: var(--fs-7);
+  text-align: left;
+}
+
+.project-points li {
+  list-style: disc;
+  margin-bottom: 6px;
 }
 
 .project-item-icon-box {
@@ -3160,11 +3175,6 @@ article.active {
 .project-item:nth-child(9) { animation-delay: 0.45s; }
 .project-item:nth-child(10) { animation-delay: 0.5s; }
 
-.project-item:hover {
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 
-              0 0 25px rgba(255, 203, 107, 0.15);
-}
-
 /* Tech stack items - staggered animation */
 .tech-stack-item {
   animation: fadeInUp 0.4s ease-out backwards;
@@ -3630,10 +3640,24 @@ article.active {
   flex-wrap: wrap;
   margin-top: 8px;
 }
-/* Wraps the button to its own line when an email would not fit beside it. */
-.chat-email {
+/* Stacks the fields when two would not fit side by side. */
+.chat-field {
   flex: 1 1 200px;
   min-width: 0;
+}
+.chat-msg-rajeev {
+  border: 1px solid var(--orange-yellow-crayola);
+}
+.chat-msg-rajeev img {
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 50%;
+}
+.reply-text {
+  margin-bottom: 20px;
+  color: var(--light-gray);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .chat-footnote {
   color: var(--light-gray-70);

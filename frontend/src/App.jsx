@@ -6,8 +6,8 @@ import Navbar from "./components/Navbar";
 import CursorSpotlight from "./components/CursorSpotlight";
 
 const App = () => {
-  // The Contact page has the chat built in.
-  const onContact = /^\/contact\/?$/i.test(useLocation().pathname);
+  // The Contact page has the chat built in; the reply page is only for Rajeev.
+  const noLauncher = /^\/(contact\/?$|reply\/)/i.test(useLocation().pathname);
 
   return (
     <>
@@ -37,7 +37,7 @@ const App = () => {
           <Outlet />
         </section>
       </div>
-      {!onContact && <ChatLauncher />}
+      {!noLauncher && <ChatLauncher />}
     </>
   );
 };

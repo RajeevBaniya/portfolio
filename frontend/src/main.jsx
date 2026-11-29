@@ -32,6 +32,11 @@ const router = createBrowserRouter([
       {
         path: "contact",
         element: <Contact/>
+      },
+      {
+        path: "reply/:id",
+        // Owner only: loaded on demand, so visitors never download Firebase.
+        lazy: async () => ({ Component: (await import('./pages/Reply/Reply.jsx')).default })
       }
     ]
   },

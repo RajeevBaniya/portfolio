@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { sendChat } from "../utils/api";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { sendChat, API_URL } from "../utils/api";
 import {
   visibleText,
   toRequestMessages,
@@ -7,12 +7,24 @@ import {
   readReply,
   errorText,
   needsHandoff,
+  isWaiting,
+  visitorStep,
+  leaveChat,
+  stopListening,
+  expireWaiting,
+  updateHandoff,
+  addHandoff,
 } from "../utils/chat";
+import { liveUrl, openLive } from "../utils/live";
+import LivePanel from "./LivePanel";
+import RajeevName from "./RajeevName";
 import HandoffCard from "./HandoffCard";
+import HandoffStatus from "./HandoffStatus";
 
 const STORAGE_KEY = "jeeva-chat";
 // Long enough for a sleeping free server to wake up.
 const TIMEOUT_MS = 90_000;
+const NO_LIVE_CHAT = { messages: [], connected: false, error: "" };
 const MODES = {
   chat: { label: "Ask a question", placeholder: "Ask about Rajeev...", max: 500 },
   jd: { label: "Match a job description", placeholder: "Paste the job description...", max: 6000 },
@@ -25,7 +37,7 @@ const loadMessages = () => {
   }
 };
 
-// The chat on the Contact page.
+// The chat on the Contact page: Jeeva, swapped for the live chat while Rajeev is in it.
 const ChatWidget = () => {
   const [mode, setMode] = useState("chat");
   const [messages, setMessages] = useState(loadMessages);
@@ -49,13 +61,91 @@ const ChatWidget = () => {
 
   useEffect(() => () => requestRef.current?.abort(), []);
 
+  // Messages with Rajeev are kept apart: they never join Jeeva's list or reach Jeeva.
+  const [chat, setChat] = useState(NO_LIVE_CHAT);
+  const waiting = messages.findLast(isWaiting)?.handoff;
+  const waitingId = waiting?.id;
+  const waitingToken = waiting?.token;
+  const live = Boolean(waiting?.live);
+  const until = live ? undefined : waiting?.until;
+  const socketRef = useRef(null);
+  const liveRef = useRef(false);
+  liveRef.current = live;
+
+  // Leaving the Contact page ends a live chat. This effect must stay above the connection's,
+  // so on the way out it can still send "leave" before the connection is closed.
+  useEffect(
+    () => () => {
+      if (liveRef.current) socketRef.current?.leave();
+    },
+    [],
+  );
+
+  const changeHandoff = (id, step) => setMessages((list) => updateHandoff(list, id, step));
+
+  // Connected while a question waits, to learn that Rajeev joined or replied.
+  useEffect(() => {
+    if (!waitingId) return undefined;
+    const change = (step) => setMessages((list) => updateHandoff(list, waitingId, step));
+    setChat(NO_LIVE_CHAT);
+    const socket = openLive({
+      url: liveUrl(API_URL),
+      join: () => ({ role: "visitor", id: waitingId, token: waitingToken }),
+      onMessage: (message) => {
+        if (message.type === "error") {
+          return setChat((current) => ({ ...current, error: message.error }));
+        }
+        if (message.type === "state") {
+          setChat((current) => ({ ...current, messages: message.messages, connected: true }));
+        }
+        change((handoff) => visitorStep(handoff, message));
+      },
+      onClose: (code) => {
+        setChat((current) => ({ ...current, connected: false }));
+        const final = code === 4004 || code === 4009; // expired, or open in another tab
+        if (final) change(stopListening);
+        return !final;
+      },
+    });
+    socketRef.current = socket;
+    return () => socket.close();
+  }, [waitingId, waitingToken]);
+
+  useEffect(() => {
+    if (!until) return undefined;
+    const timer = setTimeout(
+      () => setMessages((list) => updateHandoff(list, waitingId, expireWaiting)),
+      until - Date.now(),
+    );
+    return () => clearTimeout(timer);
+  }, [waitingId, until]);
+
+  const sendLive = (text) => {
+    const sent = Boolean(socketRef.current?.send({ type: "message", text }));
+    setChat((current) => ({
+      ...current,
+      error: sent ? "" : "Not connected. Please try again in a moment.",
+    }));
+    return sent;
+  };
+
+  const leaveLive = () => {
+    socketRef.current?.leave();
+    changeHandoff(waitingId, leaveChat);
+  };
+
   const send = async (text, sendMode) => {
     const content = text.trim();
     if (!content || content.length > MODES[sendMode].max || busy) return;
 
     const history = [...messages, { role: "user", content }];
+    // Earlier messages come from the latest state: a reply from Rajeev can land meanwhile.
     const showReply = (reply, status) =>
-      setMessages([...history, { role: "assistant", content: reply, status }]);
+      setMessages((list) => [
+        ...list.slice(0, messages.length),
+        history.at(-1),
+        { role: "assistant", content: reply, status },
+      ]);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     requestRef.current = controller;
@@ -83,7 +173,7 @@ const ChatWidget = () => {
         showReply(reply, "interrupted");
       } else {
         // Nothing arrived: put the question back so it can be sent again.
-        setMessages(messages);
+        setMessages((list) => list.slice(0, messages.length));
         setDraft(content);
         setError(errorText(status));
       }
@@ -106,7 +196,7 @@ const ChatWidget = () => {
     send(draft, mode);
   };
 
-  return (
+  const jeeva = (
     <div className="chat-box" aria-label="Chat with Jeeva" role="group">
       <div className="chat-head">
         <div className="chat-modes">
@@ -129,34 +219,33 @@ const ChatWidget = () => {
           <p>Hi, I&apos;m Jeeva, Rajeev&apos;s AI assistant. What would you like to know?</p>
         )}
         {messages.map((message, index) => (
-          <div key={index} className={`chat-msg chat-msg-${message.role}`}>
-            {message.role === "assistant" && <span className="chat-author">✦ Jeeva · AI assistant</span>}
-            <p>
-              {message.role === "user"
-                ? message.content
-                : visibleText(message.content) ||
-                  (message.status === "pending"
-                    ? "Thinking..."
-                    : "I don't have that information. You can ask Rajeev through the contact form.")}
-            </p>
-            {message.status === "interrupted" && (
-              <span className="chat-note">The reply was interrupted and is incomplete.</span>
-            )}
-          </div>
+          <Fragment key={index}>
+            <div className={`chat-msg chat-msg-${message.role}`}>
+              {message.role === "assistant" && <span className="chat-author">✦ Jeeva · AI assistant</span>}
+              <p>
+                {message.role === "user"
+                  ? message.content
+                  : visibleText(message.content) ||
+                    (message.status === "pending"
+                      ? "Thinking..."
+                      : "I don't have that information. You can ask Rajeev through the contact form.")}
+              </p>
+              {message.status === "interrupted" && (
+                <span className="chat-note">The reply was interrupted and is incomplete.</span>
+              )}
+            </div>
+            {message.handoff && <HandoffStatus handoff={message.handoff} />}
+          </Fragment>
         ))}
         {/* Only under the latest reply, so old offers don't pile up. */}
-        {messages.length > 1 && needsHandoff(messages.at(-1)) && (
+        {messages.length > 1 && needsHandoff(messages.at(-1)) && !messages.at(-1).handoff && (
           <HandoffCard
             key={messages.length}
             question={messages.at(-2).content}
-            sent={messages.at(-1).sent}
-            onSent={() =>
-              setMessages((list) =>
-                list.map((message, index) =>
-                  index === list.length - 1 ? { ...message, sent: true } : message,
-                ),
-              )
-            }
+            onSent={(handoff) => {
+              const at = messages.length - 1;
+              setMessages((list) => addHandoff(list, at, handoff));
+            }}
           />
         )}
         {error && (
@@ -193,6 +282,28 @@ const ChatWidget = () => {
         Jeeva is my AI assistant and answers based on what it knows about me.
       </p>
     </div>
+  );
+
+  return (
+    <>
+      {live && (
+        <LivePanel
+          title="Chat with Rajeev"
+          me="visitor"
+          otherName={<RajeevName />}
+          otherClass="chat-msg-rajeev"
+          sendLabel="Send"
+          messages={chat.messages}
+          connected={chat.connected}
+          status={chat.connected ? "" : "Reconnecting..."}
+          error={chat.error}
+          onSend={sendLive}
+          onLeave={leaveLive}
+        />
+      )}
+      {/* Hidden, not removed: Jeeva's messages, typed text and a reply still arriving stay. */}
+      <div hidden={live}>{jeeva}</div>
+    </>
   );
 };
 
