@@ -11,6 +11,7 @@ import {
   visitorStep,
   leaveChat,
   stopListening,
+  linkGone,
   expireWaiting,
   updateHandoff,
   addHandoff,
@@ -66,15 +67,6 @@ const ChatWidget = () => {
   const live = Boolean(waiting?.live);
   const until = live ? undefined : waiting?.until;
   const socketRef = useRef(null);
-  const liveRef = useRef(false);
-  liveRef.current = live;
-
-  useEffect(
-    () => () => {
-      if (liveRef.current) socketRef.current?.leave();
-    },
-    [],
-  );
 
   const changeHandoff = (id, step) => setMessages((list) => updateHandoff(list, id, step));
 
@@ -97,7 +89,7 @@ const ChatWidget = () => {
       onClose: (code) => {
         setChat((current) => ({ ...current, connected: false }));
         const final = code === 4004 || code === 4009;
-        if (final) change(stopListening);
+        if (final) change(code === 4004 ? linkGone : stopListening);
         return !final;
       },
     });
@@ -107,10 +99,10 @@ const ChatWidget = () => {
 
   useEffect(() => {
     if (!until) return undefined;
-    const timer = setTimeout(
-      () => setMessages((list) => updateHandoff(list, waitingId, expireWaiting)),
-      until - Date.now(),
-    );
+    const timer = setTimeout(() => {
+      socketRef.current?.leave();
+      setMessages((list) => updateHandoff(list, waitingId, expireWaiting));
+    }, until - Date.now());
     return () => clearTimeout(timer);
   }, [waitingId, until]);
 

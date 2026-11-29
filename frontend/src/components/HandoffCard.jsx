@@ -24,7 +24,7 @@ const HandoffCard = ({ question, onSent }) => {
     <div className="chat-msg chat-msg-assistant">
       <p>
         Want Rajeev to answer this? Your name, email and this question go to Rajeev and are kept for
-        3 days.
+        24 hours.
       </p>
       <span className="chat-note">Please check your email address. The reply will be sent there.</span>
       <form className="chat-form chat-handoff" onSubmit={onSubmit}>

@@ -29,7 +29,7 @@ export const sendQuestionAlert = ({ id, key, name, email, question }) =>
     from_email: "",
     message: [
       "A visitor asked Jeeva a question it could not answer.",
-      `Answer here (sign in with Google). It shows in their chat if still open and is emailed to them:\n${SITE_URL}/reply/${id}#${key}`,
+      `Answer here (sign in with Google). It shows in their chat if they are still there; if not, it is emailed to them:\n${SITE_URL}/reply/${id}#${key}`,
       `From: ${name} (${email})`,
       question,
     ].join("\n\n"),

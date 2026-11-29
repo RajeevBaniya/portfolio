@@ -10,6 +10,9 @@ export const leaveChat = (handoff) => ({ ...handoff, live: false, ended: true })
 
 export const stopListening = (handoff) => ({ ...handoff, live: false, expired: true });
 
+export const linkGone = (handoff) =>
+  handoff.live || handoff.ownerSpoke ? leaveChat(handoff) : stopListening(handoff);
+
 export const expireWaiting = (handoff) => (handoff.live ? handoff : stopListening(handoff));
 
 const ownerEnded = (handoff) =>
@@ -85,8 +88,7 @@ export const restoreMessages = (saved) => {
         typeof m.content === "string" &&
         (m.content || m.status === "pending" || m.status === "interrupted"),
     )
-    .map((m) => (m.status === "pending" ? { ...m, status: "interrupted" } : m))
-    .map((m) => (m.handoff?.live ? { ...m, handoff: leaveChat(m.handoff) } : m));
+    .map((m) => (m.status === "pending" ? { ...m, status: "interrupted" } : m));
 };
 
 export const readReply = async (response, onText) => {

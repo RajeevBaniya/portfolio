@@ -75,7 +75,7 @@ const Reply = () => {
     socketRef.current = socket;
     return () => {
       alive = false;
-      socket.leave();
+      socket.close();
     };
   }, [user, id, key]);
 

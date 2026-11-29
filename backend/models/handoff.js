@@ -1,4 +1,5 @@
-const KEEP_SECONDS = 3 * 24 * 60 * 60;
+export const KEEP_SECONDS = 24 * 60 * 60;
+const expiry = () => Math.floor(Date.now() / 1000) + KEEP_SECONDS;
 
 const requestFailed = () => {
   throw new Error("Redis request failed");
@@ -20,20 +21,29 @@ async function redis(...command) {
   return result;
 }
 
+const keysOf = (id) => [`handoff:${id}`, `handoff:${id}:reply`, `handoff:${id}:chat`];
+
 export const saveHandoff = (id, handoff) =>
-  redis("SET", `handoff:${id}`, JSON.stringify(handoff), "EX", KEEP_SECONDS);
+  redis("SET", `handoff:${id}`, JSON.stringify({ ...handoff, expiresAt: expiry() }), "EX", KEEP_SECONDS);
 
 export const findHandoff = async (id) => {
-  const [saved, reply] = await redis("MGET", `handoff:${id}`, `handoff:${id}:reply`);
-  return saved && { ...JSON.parse(saved), reply };
+  const [saved, reply, chat] = await redis("MGET", ...keysOf(id));
+  return saved && { ...JSON.parse(saved), reply, chat: chat ? JSON.parse(chat) : null };
 };
 
-export const saveReply = async (id, reply) => {
+export const saveReply = async (id, reply, expiresAt = expiry()) => {
   const key = `handoff:${id}:reply`;
   try {
-    return (await redis("SET", key, reply, "EX", KEEP_SECONDS, "NX")) === "OK";
+    return (await redis("SET", key, reply, "EXAT", expiresAt, "NX")) === "OK";
   } catch (error) {
     if ((await redis("GET", key)) === reply) return true;
     throw error;
   }
 };
+
+export const saveChat = (id, chat, expiresAt = expiry()) =>
+  redis("SET", `handoff:${id}:chat`, JSON.stringify(chat), "EXAT", expiresAt);
+
+export const deleteChat = (id) => redis("DEL", `handoff:${id}:chat`);
+
+export const deleteHandoff = (id) => redis("DEL", ...keysOf(id));
