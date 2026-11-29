@@ -2,21 +2,33 @@
   {
     "id": 8,
     "title": "MeetNote – Video Meetings with Live Transcripts and Summaries",
-    "category": "Next.js, FastAPI, PostgreSQL, Redis, WebSockets, GetStream, Deepgram, Groq, Gemini, pgvector",
+    "category": "Next.js, FastAPI, PostgreSQL, Redis, WebSockets, GetStream, RAG, pgvector, Deepgram, Groq, Gemini",
+    "points": [
+      "Built live transcription with automatic failover",
+      "Added meeting summaries and searchable discussions"
+    ],
     "image": "images/Meetnote.png",
     "url": "https://github.com/RajeevBaniya/MeetNote"
   },
   {
     "id": 11,
     "title": "RecallStack – Ask Questions About Your Documents",
-    "category": "React, TypeScript, FastAPI, PostgreSQL, Redis, Celery, Pinecone, LangGraph, Gemini & Groq",
+    "category": "React, TypeScript, FastAPI, PostgreSQL, RAG, Pinecone, LangGraph, Celery, Redis, Gemini, Groq, Clerk",
+    "points": [
+      "Built document Q&A with source-backed answers",
+      "Secured document access for each organization"
+    ],
     "image": "images/recallstack.png",
     "url": "https://github.com/RajeevBaniya/agent"
   },
   {
     "id": 10,
     "title": "PersonalFeed - Personalized Content Dashboard",
-    "category": "Next.js, Tailwind CSS, Firebase",
+    "category": "Next.js, Tailwind CSS, Firebase, Redux, Framer Motion",
+    "points": [
+      "Built a drag-and-drop feed for news, music, movies and social posts",
+      "Added search across all content and favorites for later"
+    ],
     "image": "images/personalfeed.png",
     "url": "https://personalfeed.vercel.app/"
   },
