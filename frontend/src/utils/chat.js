@@ -1,6 +1,14 @@
 // Pure chat helpers (no browser or Vite globals), so `node --test` can run them.
 const MARKER = "[[HANDOFF]]";
 
+// Jeeva adds the marker when it could not answer, and the chat then offers to email the question.
+export const needsHandoff = (message) =>
+  message.role === "assistant" && message.status === "done" && message.content.includes(MARKER);
+
+// 2000 is the contact form's message limit.
+export const handoffMessage = (question) =>
+  `A visitor asked Jeeva a question it could not answer:\n\n${question}`.slice(0, 2000).toWellFormed();
+
 // Hides the handoff marker, including a half-arrived one at the end of a stream,
 // and Markdown bold marks, which this plain-text chat would show as they are.
 export const visibleText = (raw) => {

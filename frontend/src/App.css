@@ -3626,6 +3626,15 @@ article.active {
   width: auto;
   margin: 0;
 }
+.chat-handoff {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+/* Wraps the button to its own line when an email would not fit beside it. */
+.chat-email {
+  flex: 1 1 200px;
+  min-width: 0;
+}
 .chat-footnote {
   color: var(--light-gray-70);
   font-size: var(--fs-8);

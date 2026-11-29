@@ -6,7 +6,9 @@ import {
   restoreMessages,
   readReply,
   errorText,
+  needsHandoff,
 } from "../utils/chat";
+import HandoffCard from "./HandoffCard";
 
 const STORAGE_KEY = "jeeva-chat";
 // Long enough for a sleeping free server to wake up.
@@ -142,6 +144,21 @@ const ChatWidget = () => {
             )}
           </div>
         ))}
+        {/* Only under the latest reply, so old offers don't pile up. */}
+        {messages.length > 1 && needsHandoff(messages.at(-1)) && (
+          <HandoffCard
+            key={messages.length}
+            question={messages.at(-2).content}
+            sent={messages.at(-1).sent}
+            onSent={() =>
+              setMessages((list) =>
+                list.map((message, index) =>
+                  index === list.length - 1 ? { ...message, sent: true } : message,
+                ),
+              )
+            }
+          />
+        )}
         {error && (
           <p className="chat-error" role="alert">
             {error}
