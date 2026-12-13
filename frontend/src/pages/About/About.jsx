@@ -8,25 +8,25 @@ const servicesData = [
     icon: "/images/icon-dev.svg",
     title: "Frontend Development",
     description:
-      "Building responsive, performant interfaces with focus on state management, reusable components and seamless API integration.",
+      "I build clean, responsive interfaces that feel fast and simple to use, on both phones and computers.",
   },
   {
     icon: "/images/icon-dev.svg",
     title: "Backend Development",
     description:
-      "Designing and building REST APIs, handling authentication, optimizing database queries and structuring clean server-side logic.",
+      "I build the logic behind the screen: secure logins, reliable APIs, real-time updates and databases that stay quick as data grows.",
   },
   {
     icon: "/images/icon-dev.svg",
     title: "Cloud & DevOps",
     description:
-      "Deploying and managing applications on cloud platforms, handling environment configuration and ensuring smooth deployments.",
+      "I take applications from my computer to the cloud and make releasing updates smooth and repeatable.",
   },
   {
     icon: "/images/icon-dev.svg",
-    title: "AI Tools & Integration",
+    title: "AI Integration",
     description:
-      "Building AI features and integrating AI tools into applications to add useful AI-powered functionality.",
+      "I bring AI into applications where it solves a real need, from smart features to agents that handle tasks, and make sure it works reliably with the rest of the product.",
   },
 ];
 
@@ -50,7 +50,7 @@ const About = () => {
 
 
       <section className="service">
-        <h3 className="h3 service-title">What i do</h3>
+        <h3 className="h3 service-title">What I do</h3>
 
         <ul className="service-list">
           {servicesData.map((service, index) => (
