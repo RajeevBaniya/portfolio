@@ -43,6 +43,7 @@ const ChatWidget = () => {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [contact, setContact] = useState({ name: "", email: "" });
   const requestRef = useRef(null);
   const logRef = useRef(null);
 
@@ -225,7 +226,9 @@ const ChatWidget = () => {
           <HandoffCard
             key={messages.length}
             question={messages.at(-2).content}
-            onSent={(handoff) => {
+            contact={contact}
+            onSent={(handoff, who) => {
+              setContact(who);
               const at = messages.length - 1;
               setMessages((list) => addHandoff(list, at, handoff));
             }}

@@ -23,7 +23,7 @@ const HandoffStatus = ({ handoff }) => {
       <p>
         {handoff.expired
           ? "Rajeev is not available right now. They may reply to your email within 24 hours."
-          : "Sent to Rajeev. Please wait up to 10 minutes, as Rajeev may reply here. Keep this tab open."}
+          : "Sent to Rajeev. Please wait here up to 10 minutes. If he doesn't reply by then, you'll get his reply by email within 24 hours. Any other questions meanwhile?"}
       </p>
     </div>
   );

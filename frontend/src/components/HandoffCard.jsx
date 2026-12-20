@@ -3,9 +3,9 @@ import { createHandoff } from "../utils/api";
 
 const WAIT_MS = 10 * 60_000;
 
-const HandoffCard = ({ question, onSent }) => {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+const HandoffCard = ({ question, contact, onSent }) => {
+  const [name, setName] = useState(contact.name);
+  const [email, setEmail] = useState(contact.email);
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -16,15 +16,14 @@ const HandoffCard = ({ question, onSent }) => {
     setFailed(false);
     const { ok, data } = await createHandoff(name, email, question);
     setSending(false);
-    if (ok) onSent({ id: data.id, token: data.token, until: Date.now() + WAIT_MS });
+    if (ok) onSent({ id: data.id, token: data.token, until: Date.now() + WAIT_MS }, { name, email });
     else setFailed(true);
   };
 
   return (
     <div className="chat-msg chat-msg-assistant">
       <p>
-        Want Rajeev to answer this? Your name, email and this question go to Rajeev and are kept for
-        24 hours.
+        Want Rajeev to answer this? Your name, email and this question go to Rajeev.
       </p>
       <span className="chat-note">Please check your email address. The reply will be sent there.</span>
       <form className="chat-form chat-handoff" onSubmit={onSubmit}>
