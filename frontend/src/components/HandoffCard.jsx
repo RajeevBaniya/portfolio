@@ -1,13 +1,22 @@
 import { useState } from "react";
-import { createHandoff } from "../utils/api";
+import { createHandoff, addQuestion } from "../utils/api";
 
 const WAIT_MS = 10 * 60_000;
 
-const HandoffCard = ({ question, contact, onSent }) => {
+const HandoffCard = ({ question, contact, addTo, onAdded, onSent }) => {
   const [name, setName] = useState(contact.name);
   const [email, setEmail] = useState(contact.email);
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [adding, setAdding] = useState(Boolean(addTo));
+
+  const add = async () => {
+    setSending(true);
+    const added = await addQuestion(addTo.id, addTo.token, question);
+    setSending(false);
+    if (added) onAdded();
+    else setAdding(false);
+  };
 
   const onSubmit = async (event) => {
     event.preventDefault();
@@ -19,6 +28,17 @@ const HandoffCard = ({ question, contact, onSent }) => {
     if (ok) onSent({ id: data.id, token: data.token, until: Date.now() + WAIT_MS }, { name, email });
     else setFailed(true);
   };
+
+  if (adding) {
+    return (
+      <div className="chat-msg chat-msg-assistant">
+        <p>Want Rajeev to answer this too? It will be added to your earlier message.</p>
+        <button type="button" className="form-btn chat-send" onClick={add} disabled={sending}>
+          {sending ? "..." : "Add"}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="chat-msg chat-msg-assistant">

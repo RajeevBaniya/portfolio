@@ -24,6 +24,20 @@ export const createHandoff = async (name, email, question) => {
   }
 };
 
+export const addQuestion = async (id, token, question) => {
+  try {
+    const response = await fetch(`${API_URL}/handoff/${id}/question`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, question: question.slice(0, 2000).toWellFormed() }),
+      signal: AbortSignal.timeout(90_000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+};
+
 export const sendEmail = async (name, email, message) => {
   try {
     const response = await fetch(`${API_URL}/contact`, {

@@ -31,6 +31,17 @@ export const findHandoff = async (id) => {
   return saved && { ...JSON.parse(saved), reply, chat: chat ? JSON.parse(chat) : null };
 };
 
+export const addQuestion = async (id, question) => {
+  const key = `handoff:${id}`;
+  const saved = await redis("GET", key);
+  if (!saved) return null;
+  const handoff = JSON.parse(saved);
+  const next = { ...handoff, more: [...(handoff.more ?? []), question] };
+  // ponytail: read then write; two tabs adding in the same instant can lose one question
+  const done = await redis("SET", key, JSON.stringify(next), "EXAT", handoff.expiresAt, "XX");
+  return done === "OK" ? next : null;
+};
+
 export const saveReply = async (id, reply, expiresAt = expiry()) => {
   const key = `handoff:${id}:reply`;
   try {

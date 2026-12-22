@@ -22,6 +22,14 @@ const send = (socket, message) => {
 
 const logError = (error) => console.error(error.message);
 
+const questionMessage = ({ name, email, question, more = [] }) => ({
+  type: "question",
+  name,
+  email,
+  question,
+  more,
+});
+
 const write = (room, job) => {
   const done = room.writes.then(job);
   room.writes = done.catch(() => {});
@@ -214,8 +222,7 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
       socket.expiry = setTimeout(() => socket.close(SIGN_IN_AGAIN), Math.max(left, 0));
     }
     audit("join", id, "joined");
-    const { name, email, question } = handoff;
-    send(socket, { type: "question", name, email, question });
+    send(socket, questionMessage(handoff));
     publish(room);
   }
 
@@ -231,7 +238,8 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
   };
 
   async function ownerMessage(socket, text) {
-    const { id, room, handoff } = socket.member;
+    const { id, room } = socket.member;
+    const { handoff } = room;
     if (room.open) return liveReply(id, room, text);
     if (replied.has(id)) return refuse(socket, ALREADY_SAVED);
     claimReply(id);
@@ -301,7 +309,7 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
     publish(room);
   }
 
-  return (socket) => {
+  const connection = (socket) => {
     let count = 0;
     let since = Date.now();
     let queue = Promise.resolve();
@@ -329,4 +337,13 @@ export function createLiveChat({ verifyToken, graceMs = 30_000, joinMs = 10_000 
         });
     });
   };
+
+  connection.updateHandoff = (id, handoff) => {
+    const room = rooms.get(id);
+    if (!room) return;
+    room.handoff = handoff;
+    send(room.owner, questionMessage(handoff));
+  };
+
+  return connection;
 }

@@ -35,8 +35,24 @@ export const sendQuestionAlert = ({ id, key, name, email, question }) =>
     ].join("\n\n"),
   });
 
-export const sendReplyEmail = ({ name, email, question, reply }) =>
-  sendEmail("EMAILJS_TEMPLATE_REPLY", { to_email: email, to_name: name, question, reply });
+export const sendMoreQuestionAlert = ({ name, email, question }) =>
+  sendEmail("EMAILJS_TEMPLATE_CONTACT", {
+    from_name: name,
+    from_email: "",
+    message: [
+      "The same visitor added another question to the one they sent earlier. Open the earlier link to see and answer both.",
+      `From: ${name} (${email})`,
+      question,
+    ].join("\n\n"),
+  });
+
+export const sendReplyEmail = ({ name, email, question, more = [], reply }) =>
+  sendEmail("EMAILJS_TEMPLATE_REPLY", {
+    to_email: email,
+    to_name: name,
+    question: [question, ...more].join("\n\n"),
+    reply,
+  });
 
 export const sendContactEmail = ({ name, email, message }) =>
   sendEmail("EMAILJS_TEMPLATE_CONTACT", { from_name: name, from_email: email, message });

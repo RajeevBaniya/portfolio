@@ -15,6 +15,8 @@ import {
   expireWaiting,
   updateHandoff,
   addHandoff,
+  openHandoff,
+  markAdded,
 } from "../utils/chat";
 import { liveUrl, openLive } from "../utils/live";
 import LivePanel from "./LivePanel";
@@ -220,6 +222,11 @@ const ChatWidget = () => {
               )}
             </div>
             {message.handoff && <HandoffStatus handoff={message.handoff} />}
+            {message.added && (
+              <div className="chat-msg chat-msg-assistant" role="status">
+                <p>Added to your earlier message to Rajeev.</p>
+              </div>
+            )}
           </Fragment>
         ))}
         {messages.length > 1 && needsHandoff(messages.at(-1)) && !messages.at(-1).handoff && (
@@ -227,6 +234,8 @@ const ChatWidget = () => {
             key={messages.length}
             question={messages.at(-2).content}
             contact={contact}
+            addTo={openHandoff(messages)}
+            onAdded={() => setMessages((list) => markAdded(list, list.length - 1))}
             onSent={(handoff, who) => {
               setContact(who);
               const at = messages.length - 1;

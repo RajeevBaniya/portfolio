@@ -50,6 +50,15 @@ export function validateHandoff(req, res, next) {
   });
 }
 
+export function validateQuestion(req, res, next) {
+  const question = clean(req.body?.question);
+  if (!fits(question, 2000)) {
+    return res.status(400).json({ error: "Please enter a message (up to 2000 characters)." });
+  }
+  req.body = { token: typeof req.body.token === "string" ? req.body.token : "", question };
+  next();
+}
+
 export function validateContact(req, res, next) {
   const name = clean(req.body?.name);
   const email = clean(req.body?.email);

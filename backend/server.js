@@ -61,6 +61,7 @@ export function createApp({ verifyToken = verifyFirebaseToken } = {}) {
 export function startServer(app, port, timings) {
   const server = app.listen(port);
   const onConnection = createLiveChat({ verifyToken: app.get("verifyToken"), ...timings });
+  app.set("live", onConnection);
   attachWebSocket(server, { allowedOrigins: app.get("allowedOrigins"), onConnection });
   return server;
 }

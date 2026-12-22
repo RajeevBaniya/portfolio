@@ -1,7 +1,17 @@
 const MARKER = "[[HANDOFF]]";
+const OFFER = /leave your name and email/i;
 
 export const needsHandoff = (message) =>
-  message.role === "assistant" && message.status === "done" && message.content.includes(MARKER);
+  message.role === "assistant" &&
+  message.status === "done" &&
+  !message.added &&
+  (message.content.includes(MARKER) || OFFER.test(message.content));
+
+export const openHandoff = (messages) =>
+  messages.findLast(({ handoff }) => handoff && !handoff.ended && !handoff.reply)?.handoff;
+
+export const markAdded = (messages, at) =>
+  messages.map((message, index) => (index === at ? { ...message, added: true } : message));
 
 export const isWaiting = ({ handoff }) =>
   Boolean(handoff) && !handoff.reply && !handoff.ended && !handoff.expired;

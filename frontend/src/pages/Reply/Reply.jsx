@@ -51,8 +51,8 @@ const Reply = () => {
       },
       onMessage: (message) => {
         if (message.type === "question") {
-          const { name, email, question } = message;
-          patch({ details: { name, email, question } });
+          const { name, email, question, more = [] } = message;
+          patch({ details: { name, email, questions: [question, ...more] } });
         } else if (message.type === "state") {
           triedFresh = false;
           patch({ messages: message.messages, visitor: message.visitor, connected: true, problem: "" });
@@ -138,7 +138,12 @@ const Reply = () => {
           <>
             <h3 className="h3 form-title">{details.name}</h3>
             <p className="reply-text">{details.email}</p>
-            <p className="reply-text">{details.question}</p>
+            {details.questions.map((text, index) => (
+              <p key={index} className="reply-text">
+                {details.questions.length > 1 && `${index + 1}. `}
+                {text}
+              </p>
+            ))}
             <LivePanel
               key={id}
               title="Chat with the visitor"
