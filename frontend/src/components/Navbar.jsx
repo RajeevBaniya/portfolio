@@ -24,7 +24,7 @@ const Navbar = () => {
 
         <li className="navbar-item">
           <NavLink to="/contact" className="navbar-link" data-nav-link>
-            Contact
+            Connect
           </NavLink>
         </li>
       </ul>

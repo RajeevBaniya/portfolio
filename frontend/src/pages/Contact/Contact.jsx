@@ -58,7 +58,7 @@ const Contact = () => {
   return (
     <section className="contact" data-page="contact">
       <header>
-        <h2 className="h2 article-title">Contact</h2>
+        <h2 className="h2 article-title">Connect</h2>
       </header>
 
       <div className="contact-switch">
