@@ -12,6 +12,9 @@ import About from './pages/About/About.jsx';
 import Resume from './pages/Resume/Resume.jsx';
 import Portfolio from './pages/Portfolio/Portfolio.jsx';
 import Contact from './pages/Contact/Contact.jsx';
+import { installBlockInspect } from './utils/blockInspect.js';
+
+installBlockInspect();
 
 const router = createBrowserRouter([
   {
