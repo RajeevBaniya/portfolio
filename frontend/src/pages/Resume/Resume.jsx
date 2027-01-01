@@ -51,24 +51,20 @@ const Resume = () => {
       <div className="skill">
         <h3 className="h3 skills-title">Technical Skills</h3>
         <ul className="skills-list content-card">
-          <SkillItem title="JavaScript" value={95} />
-          <SkillItem title="TypeScript" value={75} />
-          <SkillItem title="Python" value={80} />
-          <SkillItem title="Go" value={78} />
+          <SkillItem title="JavaScript & TypeScript" value={90} />
           <SkillItem title="HTML5 & CSS3" value={95} />
           <SkillItem title="React.js" value={90} />
-          <SkillItem title="Next.js" value={85} />
           <SkillItem title="Tailwind CSS" value={90} />
-          <SkillItem title="Node.js" value={90} />
-          <SkillItem title="Express.js" value={90} />
-          <SkillItem title="FastAPI" value={80} />
+          <SkillItem title="Python & FastAPI" value={80} />
+          <SkillItem title="Go" value={78} />
+          <SkillItem title="Node.js (Express.js)" value={90} />
           <SkillItem title="MongoDB" value={95} />
           <SkillItem title="SQL (MySQL, PostgreSQL)" value={80} />
           <SkillItem title="Redis" value={85} />
           <SkillItem title="Docker" value={75} />
-          <SkillItem title="AWS & Firebase" value={70} />
+          <SkillItem title="AWS, Cloudflare & Firebase" value={70} />
           <SkillItem title="Git & GitHub" value={95} />
-          <SkillItem title="LLMs & RAG" value={65} />
+          <SkillItem title="LLMs & RAG" value={70} />
         </ul>
       </div>
 
